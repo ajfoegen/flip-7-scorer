@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Flip 7 — Scorepad</title>
+  <meta name="description" content="A clean, tabletop-inspired scorepad for the Flip 7 card game." />
+  <meta name="theme-color" content="#1b3a5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Flip 7" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b3a5c'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23fffdf7' stroke-width='2.5'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='38' fill='%23f3c65f'%3E7%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #efe6d5;
+      --paper-deep: #e4d8c1;
+      --card: #fffdf7;
+      --card-inset: #f7f1e3;
+      --ink: #1a2433;
+      --ink-soft: #5c574d;
+      --ink-faint: #8f8779;
+      --rule: #d8ccb5;
+      --navy: #1b3a5c;
+      --red: #c63f2e;
+      --red-dark: #a33021;
+      --gold: #cf8f24;
+      --teal: #1f7677;
+      --pine: #36734a;
+      --cobalt: #2b5d8f;
+      --coral: #d15e37;
+      --plum: #7a3e68;
+      --indigo: #484f7c;
+
+      --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle warm linen paper texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        radial-gradient(rgba(26, 36, 51, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(198, 63, 46, 0.03) 1px, transparent 0);
+      background-size: 22px 22px, 31px 31px;
+      background-position: 0 0, 11px 13px;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 12px 104px;
+    }
+
+    /* ==================== HEADER ==================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--navy);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--navy);
+      color: var(--card);
+      padding: 5px 10px 5px 9px;
+      border-radius: 8px;
+      box-shadow: 0 2px 0 rgba(26, 36, 51, 0.28);
+      border: 1.5px solid var(--card);
+      outline: 1.5px solid var(--navy);
+      transform: rotate(-1.5deg);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .brand-flip {
+      font-family: var(--font-sans);
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .brand-seven {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 19px;
+      line-height: 1;
+      color: #f3c65f;
+      margin-left: 1px;
+    }
+
+    .round-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .round-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.15;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .round-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      background: var(--card);
+      color: var(--navy);
+      border: 1.5px solid var(--rule);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1.5px 0 rgba(26, 36, 51, 0.1);
+      transition: transform 90ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--navy);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* ==================== SETUP CARD ==================== */
+    .setup-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 7px;
+      box-shadow:
+        0 3px 0 rgba(26, 36, 51, 0.14),
+        0 10px 24px rgba(26, 36, 51, 0.08);
+    }
+
+    .setup-inner {
+      border: 2px solid var(--navy);
+      border-radius: 9px;
+      padding: 18px 16px;
+    }
+
+    .setup-heading {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 4px;
+    }
+
+    .setup-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0 0 16px;
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--card-inset);
+      border: 1.5px solid var(--rule);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .text-input:focus {
+      border-color: var(--navy);
+      background: var(--card);
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: var(--navy);
+      color: var(--card);
+      border: none;
+      border-radius: 9px;
+      padding: 0 16px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(26, 36, 51, 0.3);
+      transition: transform 90ms ease, opacity 120ms ease;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      background: var(--red);
+      color: #fffdf7;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--red-dark);
+      transition: transform 90ms ease, opacity 120ms ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--red-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .setup-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .setup-empty {
+      border: 1.5px dashed var(--rule);
+      border-radius: 10px;
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--ink-soft);
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .setup-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--card-inset);
+      border: 1.5px solid var(--rule);
+      border-left: 4px solid var(--suit, var(--navy));
+      border-radius: 8px;
+      padding: 8px 8px 8px 10px;
+      min-width: 0;
+    }
+
+    .setup-chip-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-del {
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--ink-faint);
+      font-size: 17px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .chip-del:hover {
+      color: var(--red);
+    }
+
+    .setup-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--paper-deep);
+    }
+
+    .target-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .pill-btn {
+      appearance: none;
+      background: var(--card-inset);
+      color: var(--ink-soft);
+      border: 1.5px solid var(--rule);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--navy);
+      color: var(--card);
+      border-color: var(--navy);
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    /* ==================== WINNER / TIE BANNER ==================== */
+    .banner {
+      background: var(--card);
+      border-radius: 13px;
+      padding: 6px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 0 rgba(26, 36, 51, 0.14), 0 8px 18px rgba(26, 36, 51, 0.08);
+      animation: cardPop 200ms ease-out;
+    }
+
+    .banner-inner {
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 13px 14px;
+      background: linear-gradient(180deg, #fffaf0 0%, var(--card) 100%);
+    }
+
+    .banner-inner.tie {
+      border-color: var(--red);
+      background: linear-gradient(180deg, #fff6f3 0%, var(--card) 100%);
+    }
+
+    .banner-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+
+    .banner-inner.tie .banner-kicker {
+      color: var(--red);
+    }
+
+    .banner-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==================== 2-COLUMN PLAYING CARD GRID ==================== */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .p-card {
+      background: var(--card);
+      border-radius: 13px;
+      padding: 5px;
+      box-shadow:
+        0 2.5px 0 rgba(26, 36, 51, 0.13),
+        0 6px 14px rgba(26, 36, 51, 0.06);
+      cursor: pointer;
+      transition: transform 110ms ease, box-shadow 130ms ease;
+      position: relative;
+    }
+
+    .p-card:focus-within {
+      transform: translateY(-1px);
+      box-shadow:
+        0 3px 0 rgba(26, 36, 51, 0.18),
+        0 10px 22px rgba(26, 36, 51, 0.11),
+        0 0 0 2px var(--suit, var(--navy));
+    }
+
+    .p-card-frame {
+      border: 1.75px solid var(--suit, var(--navy));
+      border-radius: 9px;
+      padding: 9px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      background: var(--card);
+    }
+
+    /* Subtle entered tint on frame */
+    .p-card.has-entry .p-card-frame {
+      background: color-mix(in srgb, var(--suit, var(--navy)) 5%, var(--card));
+    }
+
+    .p-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .p-name-wrap {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .p-name {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .dealer-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #fffdf7;
+      font-size: 10px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .rank-pip {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--suit, var(--navy));
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--suit, var(--navy)) 11%, transparent);
+      flex-shrink: 0;
+    }
+
+    .rank-pip.leader {
+      background: var(--gold);
+      color: #fffdf7;
+    }
+
+    .p-score-block {
+      text-align: center;
+      padding: 6px 0 8px;
+    }
+
+    .p-total {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      transition: transform 180ms ease;
+    }
+
+    .p-total.bump {
+      animation: scoreBump 260ms ease-out;
+    }
+
+    .p-subline {
+      margin-top: 4px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-faint);
+      min-height: 16px;
+    }
+
+    .p-subline.preview {
+      color: var(--suit, var(--navy));
+      font-weight: 700;
+    }
+
+    .p-subline.reached {
+      color: var(--pine);
+      font-weight: 700;
+    }
+
+    .p-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--paper);
+      overflow: hidden;
+      margin-bottom: 9px;
+      position: relative;
+    }
+
+    .p-bar-preview {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--suit, var(--navy));
+      opacity: 0.3;
+      border-radius: 99px;
+      transition: width 160ms ease;
+    }
+
+    .p-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--suit, var(--navy));
+      border-radius: 99px;
+      transition: width 260ms ease;
+    }
+
+    /* Direct inline score input */
+    .p-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--card-inset);
+      border: 1.5px solid var(--rule);
+      border-radius: 8px;
+      padding: 0 8px;
+      height: 40px;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .p-card:focus-within .p-input-wrap {
+      border-color: var(--suit, var(--navy));
+      background: var(--card);
+    }
+
+    .p-card.has-entry .p-input-wrap {
+      border-color: color-mix(in srgb, var(--suit, var(--navy)) 55%, var(--rule));
+    }
+
+    .p-plus {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-faint);
+      user-select: none;
+      margin-right: 4px;
+    }
+
+    .p-card.has-entry .p-plus {
+      color: var(--suit, var(--navy));
+    }
+
+    .p-input {
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      text-align: center;
+      outline: none;
+      padding: 0;
+    }
+
+    .p-input::placeholder {
+      color: var(--ink-faint);
+      font-weight: 600;
+    }
+
+    /* Hide number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .p-bust-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== ROUND LEDGER ==================== */
+    .ledger-section {
+      margin-top: 22px;
+    }
+
+    .ledger-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ledger-toggle {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .undo-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      text-decoration: underline;
+    }
+
+    .ledger-card {
+      background: var(--card);
+      border: 1.5px solid var(--rule);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 0 rgba(26, 36, 51, 0.08);
+    }
+
+    .ledger-scroll {
+      overflow-x: auto;
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      padding: 8px 10px;
+      text-align: right;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--paper);
+    }
+
+    .ledger-table th:first-child,
+    .ledger-table td:first-child {
+      text-align: left;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .ledger-table thead th {
+      background: var(--card-inset);
+      color: var(--navy);
+      font-weight: 800;
+      border-bottom: 1.5px solid var(--rule);
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ledger-table tfoot td {
+      background: var(--card-inset);
+      font-weight: 800;
+      color: var(--navy);
+      border-top: 1.5px solid var(--rule);
+      border-bottom: none;
+    }
+
+    .cell-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      padding: 2px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .cell-btn:hover {
+      background: var(--paper);
+    }
+
+    .cell-zero {
+      color: var(--ink-faint);
+    }
+
+    .ledger-tip {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--ink-faint);
+      background: var(--card);
+      border-top: 1px solid var(--paper);
+    }
+
+    /* ==================== STICKY BOTTOM BAR ==================== */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 2px solid var(--navy);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .dock-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dock-status {
+      min-width: 0;
+    }
+
+    .dock-count {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-hint {
+      font-size: 12px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: transparent;
+      border: 1.5px solid var(--rule);
+      color: var(--ink-soft);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(26, 36, 51, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-bg {
+        align-items: center;
+      }
+    }
+
+    .modal-bg.hidden,
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 15px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(26, 36, 51, 0.25);
+      animation: cardPop 160ms ease-out;
+    }
+
+    .modal-frame {
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      padding: 16px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .modal-close {
+      appearance: none;
+      background: var(--card-inset);
+      border: 1.5px solid var(--rule);
+      color: var(--ink-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-danger-outline {
+      appearance: none;
+      background: transparent;
+      border: 1.5px solid var(--rule);
+      color: var(--red);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      border-color: var(--red);
+    }
+
+    .btn-danger-outline:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes scoreBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.13); color: var(--red); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-label="Flip 7">
+          <span class="brand-flip">Flip</span>
+          <span class="brand-seven">7</span>
+        </div>
+        <span id="hdr-title" class="round-title"></span>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-players" type="button" class="icon-btn hidden">Players</button>
+        <button id="btn-new" type="button" class="icon-btn hidden">New</button>
+      </div>
+    </header>
+
+    <main id="main"></main>
+  </div>
+
+  <!-- Sticky Round Footer -->
+  <div id="dock" class="dock hidden">
+    <div id="dock-inner" class="dock-inner"></div>
+  </div>
+
+  <!-- Manage Players Modal -->
+  <div id="manage-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="manage-heading">
+    <div class="modal-card">
+      <div class="modal-frame">
+        <div class="modal-top">
+          <h2 id="manage-heading" class="modal-title">Players</h2>
+          <button id="close-manage" type="button" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <div id="manage-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Past Round Cell Modal -->
+  <div id="edit-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="edit-heading">
+    <div class="modal-card">
+      <div class="modal-frame">
+        <div class="modal-top">
+          <h2 id="edit-heading" class="modal-title">Edit</h2>
+          <button id="close-edit" type="button" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <form id="edit-form">
+          <input id="edit-input" type="number" inputmode="numeric" min="0" max="999" class="text-input" style="width: 100%; text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 12px;" />
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button id="cancel-edit" type="button" class="btn-ghost">Cancel</button>
+            <button type="submit" class="btn-primary" style="padding: 9px 18px; font-size: 14px;">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Game Confirm Modal -->
+  <div id="new-modal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="new-heading">
+    <div class="modal-card">
+      <div class="modal-frame">
+        <div class="modal-top">
+          <h2 id="new-heading" class="modal-title">New Game</h2>
+          <button id="close-new" type="button" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button id="btn-rematch" type="button" class="btn-primary">Rematch</button>
+          <button id="btn-fresh-setup" type="button" class="btn-danger-outline" style="padding: 11px;">Change Players</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'flip7_scorepad_v2';
+      const TARGET = 200;
+
+      // Vintage Flip 7 deck ink palette
+      const SUIT_COLORS = [
+        '#c63f2e', // Vermilion Red
+        '#1f7677', // Vintage Teal
+        '#cf8f24', // Marigold Ochre
+        '#2b5d8f', // Classic Cobalt
+        '#36734a', // Pine Green
+        '#d15e37', // Terracotta Coral
+        '#7a3e68', // Mulberry Plum
+        '#484f7c'  // Slate Indigo
+      ];
+
+      let state = loadState();
+      let ledgerOpen = true;
+      let justCommitted = false;
+      let editTarget = null; // { roundIdx, playerId }
+
+      function defaultState() {
+        return {
+          phase: 'setup', // 'setup' | 'playing'
+          players: [],    // [{ id, name, colorIdx }]
+          rounds: [],     // [{ [playerId]: number }]
+          draft: {},      // { [playerId]: string }
+          dealerStart: 0,
+          bannerDismissed: false
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players)) return defaultState();
+          return Object.assign(defaultState(), parsed);
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function uid() {
+        return 'p' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function suitColor(player, idx) {
+        const ci = typeof player.colorIdx === 'number' ? player.colorIdx : idx;
+        return SUIT_COLORS[ci % SUIT_COLORS.length];
+      }
+
+      function getTotal(playerId) {
+        let sum = 0;
+        for (const r of state.rounds) {
+          const v = r[playerId];
+          if (typeof v === 'number') sum += v;
+        }
+        return sum;
+      }
+
+      function getRankMap() {
+        const totals = state.players.map((p) => ({ id: p.id, total: getTotal(p.id) }));
+        const sorted = [...totals].sort((a, b) => b.total - a.total);
+        const ranks = {};
+        let rank = 1;
+        for (let i = 0; i < sorted.length; i++) {
+          if (i > 0 && sorted[i].total < sorted[i - 1].total) rank = i + 1;
+          ranks[sorted[i].id] = rank;
+        }
+        return { ranks, sorted, top: sorted.length ? sorted[0].total : 0 };
+      }
+
+      function getWinStatus() {
+        if (state.rounds.length === 0 || state.players.length === 0) {
+          return { over: false, tied: false, winners: [] };
+        }
+        const { sorted, top } = getRankMap();
+        if (top < TARGET) return { over: false, tied: false, winners: [] };
+        const leaders = sorted.filter((x) => x.total === top).map((x) => ({
+          ...state.players.find((p) => p.id === x.id),
+          total: x.total
+        }));
+        if (leaders.length > 1) return { over: false, tied: true, winners: leaders, top };
+        return { over: true, tied: false, winners: leaders, top };
+      }
+
+      function parseDraft(val) {
+        if (val === undefined || val === null || String(val).trim() === '') return null;
+        const n = parseInt(String(val).trim(), 10);
+        return isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      // DOM Refs
+      const mainEl = document.getElementById('main');
+      const hdrTitle = document.getElementById('hdr-title');
+      const btnPlayers = document.getElementById('btn-players');
+      const btnNew = document.getElementById('btn-new');
+      const dock = document.getElementById('dock');
+      const dockInner = document.getElementById('dock-inner');
+
+      function render() {
+        if (state.phase === 'setup') {
+          hdrTitle.textContent = '';
+          btnPlayers.classList.add('hidden');
+          btnNew.classList.add('hidden');
+          dock.classList.add('hidden');
+          renderSetup();
+        } else {
+          const rNum = state.rounds.length + 1;
+          hdrTitle.textContent = `Round ${rNum}`;
+          btnPlayers.classList.remove('hidden');
+          btnNew.classList.remove('hidden');
+          dock.classList.remove('hidden');
+          renderPlaying();
+          renderDock();
+        }
+        justCommitted = false;
+      }
+
+      // ==================== SETUP ====================
+      function renderSetup() {
+        const listHtml = state.players.length > 0
+          ? `<ul class="setup-list">
+              ${state.players.map((p, i) => `
+                <li class="setup-chip" style="--suit: ${suitColor(p, i)}">
+                  <span class="setup-chip-name">${esc(p.name)}</span>
+                  <button type="button" class="chip-del" data-del="${p.id}" aria-label="Remove ${esc(p.name)}">×</button>
+                </li>
+              `).join('')}
+            </ul>`
+          : '';
+
+        mainEl.innerHTML = `
+          <section class="setup-card">
+            <div class="setup-inner">
+              <h1 class="setup-heading" style="margin-bottom: 12px;">Players</h1>
+
+              <form id="setup-form" class="add-form">
+                <input
+                  id="setup-name"
+                  type="text"
+                  maxlength="20"
+                  autocomplete="off"
+                  placeholder="Name"
+                  class="text-input"
+                />
+                <button type="submit" class="btn-secondary">Add</button>
+              </form>
+
+              ${listHtml}
+
+              <button id="btn-start" type="button" class="btn-primary" style="width: 100%;" ${state.players.length < 1 ? 'disabled' : ''}>
+                Start
+              </button>
+            </div>
+          </section>
+        `;
+
+        const form = document.getElementById('setup-form');
+        const input = document.getElementById('setup-name');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = input.value.trim();
+          if (!name) return;
+          state.players.push({ id: uid(), name, colorIdx: state.players.length });
+          save();
+          render();
+          const next = document.getElementById('setup-name');
+          if (next) next.focus();
+        });
+
+        mainEl.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.players = state.players.filter((p) => p.id !== btn.dataset.del);
+            save();
+            render();
+          });
+        });
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+          if (state.players.length < 1) return;
+          state.phase = 'playing';
+          state.rounds = [];
+          state.draft = {};
+          state.dealerStart = 0;
+          state.bannerDismissed = false;
+          save();
+          render();
+        });
+      }
+
+      // ==================== PLAYING VIEW ====================
+      function renderPlaying() {
+        const { ranks, top } = getRankMap();
+        const win = getWinStatus();
+        const dealerIdx = state.players.length
+          ? (state.dealerStart + state.rounds.length) % state.players.length
+          : 0;
+
+        let bannerHtml = '';
+        if (win.over && !state.bannerDismissed) {
+          const w = win.winners[0];
+          bannerHtml = `
+            <section class="banner">
+              <div class="banner-inner">
+                <h2 class="banner-title">${esc(w.name)} wins · ${w.total}</h2>
+                <div class="banner-actions">
+                  <button id="banner-rematch" type="button" class="btn-primary" style="padding: 9px 15px; font-size: 13px;">Play Again</button>
+                  <button id="banner-dismiss" type="button" class="btn-ghost" style="padding: 8px 12px; font-size: 13px;">Dismiss</button>
+                </div>
+              </div>
+            </section>
+          `;
+        } else if (win.tied) {
+          const names = win.winners.map((w) => esc(w.name)).join(' & ');
+          bannerHtml = `
+            <section class="banner">
+              <div class="banner-inner tie">
+                <h2 class="banner-title" style="margin-bottom: 0;">Tie · ${names} (${win.top})</h2>
+              </div>
+            </section>
+          `;
+        }
+
+        const cardsHtml = state.players.map((p, idx) => {
+          const color = suitColor(p, idx);
+          const total = getTotal(p.id);
+          const draftRaw = state.draft[p.id] ?? '';
+          const parsed = parseDraft(draftRaw);
+          const hasEntry = parsed !== null;
+          const isBust = hasEntry && parsed === 0;
+          const previewTotal = hasEntry ? total + parsed : total;
+          const rank = ranks[p.id];
+          const isLeader = top > 0 && rank === 1;
+          const isDealer = idx === dealerIdx;
+          const pct = Math.min(100, Math.round((total / TARGET) * 100));
+          const previewPct = Math.min(100, Math.round((previewTotal / TARGET) * 100));
+
+          let subHtml = `<div class="p-subline" data-sub="${p.id}"></div>`;
+          if (hasEntry && parsed > 0) {
+            subHtml = `<div class="p-subline preview" data-sub="${p.id}">→ ${previewTotal}</div>`;
+          } else if (total >= 150 && total < TARGET) {
+            subHtml = `<div class="p-subline" data-sub="${p.id}">${TARGET - total} to go</div>`;
+          }
+
+          return `
+            <div class="p-card ${hasEntry ? 'has-entry' : ''}" style="--suit: ${color}" data-card="${p.id}">
+              <div class="p-card-frame">
+                <div class="p-top">
+                  <div class="p-name-wrap">
+                    <span class="p-name">${esc(p.name)}</span>
+                    ${isDealer ? `<span class="dealer-dot" title="Dealer">D</span>` : ''}
+                  </div>
+                  <span class="rank-pip ${isLeader ? 'leader' : ''}">#${rank}</span>
+                </div>
+
+                <div class="p-score-block">
+                  <div class="p-total ${justCommitted ? 'bump' : ''}">${total}</div>
+                  ${subHtml}
+                </div>
+
+                <div class="p-bar">
+                  <div class="p-bar-preview" data-barprev="${p.id}" style="width: ${previewPct}%"></div>
+                  <div class="p-bar-fill" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="p-input-wrap">
+                  <span class="p-plus">+</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    min="0"
+                    max="999"
+                    enterkeyhint="${idx === state.players.length - 1 ? 'done' : 'next'}"
+                    placeholder="0"
+                    value="${esc(draftRaw)}"
+                    data-score-input="${p.id}"
+                    data-seat="${idx}"
+                    aria-label="Round score for ${esc(p.name)}"
+                    class="p-input"
+                  />
+                  <span class="p-bust-tag ${isBust ? '' : 'hidden'}" data-bust="${p.id}">Bust</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Round Ledger
+        let ledgerHtml = '';
+        if (state.rounds.length > 0) {
+          ledgerHtml = `
+            <section class="ledger-section">
+              <div class="ledger-head">
+                <button type="button" id="btn-ledger-toggle" class="ledger-toggle">
+                  <span>${ledgerOpen ? '▾' : '▸'}</span>
+                  <span>Rounds (${state.rounds.length})</span>
+                </button>
+                <button type="button" id="btn-undo" class="undo-btn">Undo R${state.rounds.length}</button>
+              </div>
+              ${ledgerOpen ? `
+                <div class="ledger-card">
+                  <div class="ledger-scroll">
+                    <table class="ledger-table">
+                      <thead>
+                        <tr>
+                          <th>Rnd</th>
+                          ${state.players.map((p) => `<th>${esc(p.name)}</th>`).join('')}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${state.rounds.map((r, rIdx) => `
+                          <tr>
+                            <td>R${rIdx + 1}</td>
+                            ${state.players.map((p) => {
+                              const v = r[p.id];
+                              const display = typeof v === 'number' ? v : '—';
+                              return `
+                                <td>
+                                  <button type="button" class="cell-btn ${v === 0 ? 'cell-zero' : ''}" data-edit-r="${rIdx}" data-edit-p="${p.id}">
+                                    ${display}
+                                  </button>
+                                </td>
+                              `;
+                            }).join('')}
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                      <tfoot>
+                        <tr>
+                          <td>Total</td>
+                          ${state.players.map((p) => `<td>${getTotal(p.id)}</td>`).join('')}
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              ` : ''}
+            </section>
+          `;
+        }
+
+        mainEl.innerHTML = `
+          ${bannerHtml}
+          <section class="score-grid" aria-label="Player scorecards">
+            ${cardsHtml}
+          </section>
+          ${ledgerHtml}
+        `;
+
+        // Tap anywhere on a card to focus its score input
+        mainEl.querySelectorAll('[data-card]').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const inp = card.querySelector('input');
+            if (inp) {
+              inp.focus();
+              inp.select();
+            }
+          });
+        });
+
+        // Live updates without re-rendering DOM (keeps mobile keyboard open!)
+        mainEl.querySelectorAll('[data-score-input]').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            const pid = inp.dataset.scoreInput;
+            state.draft[pid] = inp.value;
+            save();
+            updateCardPreview(pid);
+            renderDock();
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const seat = parseInt(inp.dataset.seat, 10);
+              const nextInp = mainEl.querySelector(`[data-seat="${seat + 1}"]`);
+              if (nextInp) {
+                nextInp.focus();
+                nextInp.select();
+              } else {
+                inp.blur();
+              }
+            }
+          });
+        });
+
+        // Ledger actions
+        const ledgerToggle = document.getElementById('btn-ledger-toggle');
+        if (ledgerToggle) {
+          ledgerToggle.addEventListener('click', () => {
+            ledgerOpen = !ledgerOpen;
+            render();
+          });
+        }
+
+        const btnUndo = document.getElementById('btn-undo');
+        if (btnUndo) {
+          btnUndo.addEventListener('click', () => {
+            if (state.rounds.length === 0) return;
+            const last = state.rounds.pop();
+            state.draft = {};
+            for (const p of state.players) {
+              if (typeof last[p.id] === 'number') {
+                state.draft[p.id] = String(last[p.id]);
+              }
+            }
+            state.bannerDismissed = false;
+            save();
+            render();
+          });
+        }
+
+        mainEl.querySelectorAll('[data-edit-r]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openEditCell(parseInt(btn.dataset.editR, 10), btn.dataset.editP);
+          });
+        });
+
+        // Banner buttons
+        const bRematch = document.getElementById('banner-rematch');
+        if (bRematch) bRematch.addEventListener('click', rematch);
+        const bDismiss = document.getElementById('banner-dismiss');
+        if (bDismiss) {
+          bDismiss.addEventListener('click', () => {
+            state.bannerDismissed = true;
+            save();
+            render();
+          });
+        }
+      }
+
+      // Surgical DOM update while typing so mobile numeric keypad never closes
+      function updateCardPreview(pid) {
+        const card = mainEl.querySelector(`[data-card="${pid}"]`);
+        if (!card) return;
+        const total = getTotal(pid);
+        const parsed = parseDraft(state.draft[pid]);
+        const hasEntry = parsed !== null;
+        const isBust = hasEntry && parsed === 0;
+        const previewTotal = hasEntry ? total + parsed : total;
+        const previewPct = Math.min(100, Math.round((previewTotal / TARGET) * 100));
+
+        card.classList.toggle('has-entry', hasEntry);
+
+        const bustTag = card.querySelector(`[data-bust="${pid}"]`);
+        if (bustTag) bustTag.classList.toggle('hidden', !isBust);
+
+        const barPrev = card.querySelector(`[data-barprev="${pid}"]`);
+        if (barPrev) barPrev.style.width = `${previewPct}%`;
+
+        const sub = card.querySelector(`[data-sub="${pid}"]`);
+        if (sub) {
+          if (hasEntry && parsed > 0) {
+            sub.className = 'p-subline preview';
+            sub.textContent = `→ ${previewTotal}`;
+          } else if (total >= 150 && total < TARGET) {
+            sub.className = 'p-subline';
+            sub.textContent = `${TARGET - total} to go`;
+          } else {
+            sub.className = 'p-subline';
+            sub.textContent = '';
+          }
+        }
+      }
+
+      function renderDock() {
+        const rNum = state.rounds.length + 1;
+        const totalPlayers = state.players.length;
+        const entered = state.players.filter((p) => parseDraft(state.draft[p.id]) !== null).length;
+        const hasAny = entered > 0;
+
+        dockInner.innerHTML = `
+          <div class="dock-status">
+            <div class="dock-count">Round ${rNum}${hasAny ? ` · ${entered}/${totalPlayers}` : ''}</div>
+          </div>
+          <div class="dock-actions">
+            ${hasAny ? `<button id="dock-clear" type="button" class="btn-ghost">Clear</button>` : ''}
+            <button id="dock-add" type="button" class="btn-primary" style="padding: 10px 18px; font-size: 14px;" ${hasAny ? '' : 'disabled'}>
+              Add Round
+            </button>
+          </div>
+        `;
+
+        const btnClear = document.getElementById('dock-clear');
+        if (btnClear) {
+          btnClear.addEventListener('click', () => {
+            state.draft = {};
+            save();
+            render();
+          });
+        }
+
+        const btnAdd = document.getElementById('dock-add');
+        if (btnAdd) {
+          btnAdd.addEventListener('click', commitRound);
+        }
+      }
+
+      function commitRound() {
+        const roundObj = {};
+        for (const p of state.players) {
+          const v = parseDraft(state.draft[p.id]);
+          roundObj[p.id] = v === null ? 0 : v;
+        }
+        state.rounds.push(roundObj);
+        state.draft = {};
+        state.bannerDismissed = false;
+        justCommitted = true;
+        save();
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function rematch() {
+        state.rounds = [];
+        state.draft = {};
+        state.dealerStart = (state.dealerStart + 1) % Math.max(1, state.players.length);
+        state.bannerDismissed = false;
+        closeAllModals();
+        save();
+        render();
+      }
+
+      function freshSetup() {
+        state.phase = 'setup';
+        state.rounds = [];
+        state.draft = {};
+        state.dealerStart = 0;
+        state.bannerDismissed = false;
+        closeAllModals();
+        save();
+        render();
+      }
+
+      // ==================== MODALS ====================
+      const manageModal = document.getElementById('manage-modal');
+      const manageBody = document.getElementById('manage-body');
+      const editModal = document.getElementById('edit-modal');
+      const editHeading = document.getElementById('edit-heading');
+      const editInput = document.getElementById('edit-input');
+      const newModal = document.getElementById('new-modal');
+
+      function closeAllModals() {
+        manageModal.classList.add('hidden');
+        editModal.classList.add('hidden');
+        newModal.classList.add('hidden');
+      }
+
+      btnNew.addEventListener('click', () => newModal.classList.remove('hidden'));
+      document.getElementById('close-new').addEventListener('click', closeAllModals);
+      document.getElementById('btn-rematch').addEventListener('click', rematch);
+      document.getElementById('btn-fresh-setup').addEventListener('click', freshSetup);
+
+      btnPlayers.addEventListener('click', () => {
+        manageModal.classList.remove('hidden');
+        renderManage();
+      });
+      document.getElementById('close-manage').addEventListener('click', closeAllModals);
+
+      function renderManage() {
+        manageBody.innerHTML = `
+          <form id="m-add-form" class="add-form" style="margin-bottom: 12px;">
+            <input id="m-new-name" type="text" maxlength="20" placeholder="Add player" class="text-input" />
+            <button type="submit" class="btn-secondary">Add</button>
+          </form>
+
+          <div>
+            ${state.players.map((p, i) => `
+              <div class="manage-row">
+                <input type="text" maxlength="20" value="${esc(p.name)}" data-m-rename="${p.id}" class="text-input" style="padding: 8px 10px; border-left: 4px solid ${suitColor(p, i)};" />
+                <button type="button" class="btn-danger-outline" data-m-del="${p.id}" ${state.players.length <= 1 ? 'disabled' : ''}>Remove</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('m-add-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('m-new-name');
+          const name = inp.value.trim();
+          if (!name) return;
+          const nextColor = state.players.reduce((m, pl) => Math.max(m, pl.colorIdx || 0), -1) + 1;
+          state.players.push({ id: uid(), name, colorIdx: nextColor });
+          save();
+          renderManage();
+          render();
+        });
+
+        manageBody.querySelectorAll('[data-m-rename]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const p = state.players.find((x) => x.id === inp.dataset.mRename);
+            const v = inp.value.trim();
+            if (p && v) {
+              p.name = v;
+              save();
+              render();
+            }
+          });
+        });
+
+        manageBody.querySelectorAll('[data-m-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.players.length <= 1) return;
+            const id = btn.dataset.mDel;
+            state.players = state.players.filter((p) => p.id !== id);
+            delete state.draft[id];
+            save();
+            renderManage();
+            render();
+          });
+        });
+      }
+
+      // Edit past round cell
+      function openEditCell(roundIdx, playerId) {
+        const p = state.players.find((x) => x.id === playerId);
+        if (!p || !state.rounds[roundIdx]) return;
+        editTarget = { roundIdx, playerId };
+        const cur = state.rounds[roundIdx][playerId];
+        editHeading.textContent = `${p.name} · R${roundIdx + 1}`;
+        editInput.value = typeof cur === 'number' ? String(cur) : '0';
+        editModal.classList.remove('hidden');
+        editInput.focus();
+        editInput.select();
+      }
+
+      document.getElementById('close-edit').addEventListener('click', closeAllModals);
+      document.getElementById('cancel-edit').addEventListener('click', closeAllModals);
+      document.getElementById('edit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!editTarget) return;
+        const v = parseDraft(editInput.value);
+        state.rounds[editTarget.roundIdx][editTarget.playerId] = v === null ? 0 : v;
+        state.bannerDismissed = false;
+        save();
+        closeAllModals();
+        render();
+      });
+
+      // Backdrop & Escape dismiss
+      [manageModal, editModal, newModal].forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) closeAllModals();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // Safeguard persistence when switching apps or locking phone
+      window.addEventListener('pagehide', save);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') save();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
