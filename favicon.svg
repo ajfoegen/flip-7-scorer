@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="42%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#254d78"/>
+      <stop offset="100%" stop-color="#142d49"/>
+    </radialGradient>
+    <linearGradient id="sevenFill" x1="0%" y1="0%" x2="10%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="55%" stop-color="#faf0d7"/>
+      <stop offset="100%" stop-color="#f2d694"/>
+    </linearGradient>
+    <path id="sevenShape" d="
+      M 134 128
+      C 192 108, 294 134, 376 114
+      L 382 154
+      C 324 224, 286 306, 266 402
+      L 184 402
+      C 202 308, 244 232, 304 172
+      C 254 178, 206 168, 174 176
+      C 164 184, 158 196, 156 212
+      L 128 206
+      Z
+    "/>
+  </defs>
+
+  <!-- Full-bleed vintage navy card background (rounded for favicon) -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Double vintage playing-card border -->
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="#fffdf7" stroke-opacity="0.88" stroke-width="6"/>
+  <rect x="44" y="44" width="424" height="424" rx="62" fill="none" stroke="#f3c65f" stroke-opacity="0.62" stroke-width="2.5"/>
+
+  <!-- Subtle 4-point vintage star pips (top-left & bottom-right) -->
+  <path d="M 96 76 Q 96 96 116 96 Q 96 96 96 116 Q 96 96 76 96 Q 96 96 96 76 Z" fill="#f3c65f" opacity="0.9"/>
+  <path d="M 416 396 Q 416 416 436 416 Q 416 416 416 436 Q 416 416 396 416 Q 416 416 416 396 Z" fill="#f3c65f" opacity="0.9"/>
+
+  <!-- Soft ink drop shadow -->
+  <use href="#sevenShape" transform="translate(20, 22)" fill="#0d1e33" opacity="0.5"/>
+
+  <!-- Offset vermilion print shadow -->
+  <use href="#sevenShape" transform="translate(12, 12)" fill="#c63f2e"/>
+
+  <!-- Main stylized 7 -->
+  <use href="#sevenShape" fill="url(#sevenFill)" stroke="#142d49" stroke-width="4" stroke-linejoin="round"/>
+</svg>
